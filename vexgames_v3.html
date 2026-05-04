@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VexGames</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Exo+2:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #08080e; color: #e0e0f0; font-family: 'Exo 2', sans-serif; min-height: 100vh; }
+  ::-webkit-scrollbar { width: 4px; } ::-webkit-scrollbar-track { background: #08080e; } ::-webkit-scrollbar-thumb { background: #d85a30; border-radius: 2px; }
+
+  header { background: #0c0c16; border-bottom: 1px solid #d85a30; padding: 0 1.5rem; display: flex; align-items: center; justify-content: space-between; height: 60px; position: sticky; top: 0; z-index: 100; gap: 1rem; }
+  .logo { font-family: 'Orbitron', monospace; font-size: 1.5rem; font-weight: 900; letter-spacing: 3px; white-space: nowrap; }
+  .logo span.vex { color: #d85a30; } .logo span.games { color: #e0e0f0; }
+  .tagline { font-size: 0.6rem; color: #555; letter-spacing: 2px; text-transform: uppercase; }
+  nav { display: flex; gap: 6px; flex-wrap: wrap; }
+  nav button { background: transparent; border: 1px solid #3a1a0a; color: #9f9fd0; font-family: 'Exo 2', sans-serif; font-size: 0.75rem; padding: 5px 12px; border-radius: 20px; cursor: pointer; transition: all 0.2s; white-space: nowrap; }
+  nav button:hover, nav button.active { background: #d85a30; border-color: #d85a30; color: #fff; }
+  .panic-btn { background: #1a1a1a !important; border: 1px solid #333 !important; color: #555 !important; font-size: 0.7rem !important; }
+  .panic-btn:hover { background: #222 !important; border-color: #555 !important; color: #888 !important; }
+
+  .hero { background: #0c0c16; padding: 2rem 2rem 1.5rem; text-align: center; border-bottom: 1px solid #1a1218; }
+  .hero h1 { font-family: 'Orbitron', monospace; font-size: 2.4rem; font-weight: 900; color: #d85a30; margin-bottom: 0.3rem; letter-spacing: 4px; }
+  .hero p { color: #666; font-size: 0.82rem; letter-spacing: 2px; }
+  .search-bar { margin: 1rem auto 0; max-width: 420px; display: flex; gap: 8px; }
+  .search-bar input { flex: 1; background: #14141f; border: 1px solid #2a1a0a; color: #e0e0f0; font-family: 'Exo 2', sans-serif; padding: 9px 16px; border-radius: 24px; font-size: 0.88rem; outline: none; }
+  .search-bar input:focus { border-color: #d85a30; }
+  .search-bar input::placeholder { color: #444; }
+
+  .categories { display: flex; gap: 7px; padding: 1rem 1.5rem; overflow-x: auto; border-bottom: 1px solid #1a1218; background: #0a0a12; }
+  .cat-btn { background: #14141f; border: 1px solid #2a1a1a; color: #888; font-family: 'Exo 2', sans-serif; font-size: 0.75rem; padding: 6px 13px; border-radius: 20px; cursor: pointer; white-space: nowrap; transition: all 0.2s; }
+  .cat-btn:hover, .cat-btn.active { background: #d85a30; border-color: #d85a30; color: #fff; }
+
+  .main { padding: 1.5rem; max-width: 1300px; margin: 0 auto; }
+  .section-title { font-family: 'Orbitron', monospace; font-size: 0.8rem; color: #d85a30; letter-spacing: 3px; text-transform: uppercase; margin-bottom: 1rem; display: flex; align-items: center; gap: 10px; }
+  .section-title::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, #d85a30, transparent); }
+
+  .games-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(155px, 1fr)); gap: 12px; margin-bottom: 2rem; }
+  .game-card { background: #10101a; border: 1px solid #1e1e2e; border-radius: 10px; overflow: hidden; cursor: pointer; transition: all 0.22s; position: relative; }
+  .game-card:hover { border-color: #d85a30; transform: translateY(-3px); box-shadow: 0 6px 18px rgba(216,90,48,0.18); }
+  .game-card.featured { border-color: #993C1D; }
+  .game-thumb { width: 100%; height: 100px; display: flex; align-items: center; justify-content: center; font-size: 2.4rem; position: relative; }
+  .game-info { padding: 7px 9px 9px; }
+  .game-name { font-weight: 600; font-size: 0.8rem; color: #e0e0f0; margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .game-genre { font-size: 0.65rem; color: #d85a30; letter-spacing: 1px; text-transform: uppercase; }
+  .badge { position: absolute; top: 6px; right: 6px; font-size: 0.56rem; font-weight: 700; padding: 2px 6px; border-radius: 8px; letter-spacing: 1px; text-transform: uppercase; }
+  .badge.hot { background: #d85a30; color: #fff; } .badge.new { background: #1D9E75; color: #fff; }
+  .fav-btn { position: absolute; bottom: 5px; right: 6px; background: none; border: none; font-size: 0.9rem; cursor: pointer; z-index: 2; transition: color 0.2s; }
+
+  .game-frame-overlay { display: none; position: fixed; inset: 0; background: rgba(4,4,8,0.98); z-index: 1000; flex-direction: column; }
+  .game-frame-overlay.open { display: flex; }
+  .frame-header { display: flex; align-items: center; gap: 1rem; padding: 9px 18px; background: #0c0c16; border-bottom: 1px solid #d85a30; }
+  .frame-title { font-family: 'Orbitron', monospace; font-size: 0.9rem; color: #d85a30; flex: 1; letter-spacing: 2px; }
+  .frame-close { background: #993C1D; border: none; color: #fff; font-size: 1rem; width: 32px; height: 32px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background 0.2s; }
+  .frame-close:hover { background: #d85a30; }
+  .frame-body { flex: 1; position: relative; }
+  .frame-body iframe { width: 100%; height: 100%; border: none; }
+  .frame-loading { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; background: #08080e; }
+  .frame-loading .spinner { width: 40px; height: 40px; border: 3px solid #1a1a2e; border-top-color: #d85a30; border-radius: 50%; animation: spin 0.7s linear infinite; }
+  .frame-loading p { color: #666; font-family: 'Orbitron', monospace; font-size: 0.72rem; letter-spacing: 2px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .proxy-section { background: #0c0c16; border: 1px solid #993C1D; border-radius: 14px; padding: 1.3rem; margin-bottom: 1.5rem; }
+  .proxy-bar { display: flex; gap: 8px; align-items: center; }
+  .proxy-bar input { flex: 1; background: #14141f; border: 1px solid #2a1a0a; color: #e0e0f0; font-family: 'Exo 2', sans-serif; padding: 9px 14px; border-radius: 8px; font-size: 0.88rem; outline: none; }
+  .proxy-bar input:focus { border-color: #d85a30; }
+  .proxy-bar button { background: #d85a30; border: none; color: #fff; font-family: 'Exo 2', sans-serif; font-size: 0.82rem; font-weight: 600; padding: 9px 18px; border-radius: 8px; cursor: pointer; transition: background 0.2s; }
+  .proxy-bar button:hover { background: #993C1D; }
+  .proxy-note { font-size: 0.68rem; color: #444; margin-top: 7px; }
+  .ddg-badge { display: inline-flex; align-items: center; gap: 5px; background: #14141f; border: 1px solid #2a1a0a; border-radius: 20px; padding: 4px 10px; font-size: 0.68rem; color: #888; margin-top: 8px; }
+  .ddg-dot { width: 7px; height: 7px; border-radius: 50%; background: #d85a30; }
+
+  .stealth-box { background: #0a0a12; border: 1px solid #222; border-radius: 10px; padding: 1rem 1.2rem; margin-bottom: 1.5rem; }
+  .stealth-box h3 { font-family: 'Orbitron', monospace; font-size: 0.75rem; color: #555; letter-spacing: 2px; margin-bottom: 0.8rem; }
+  .stealth-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .stealth-actions button { background: #14141f; border: 1px solid #222; color: #777; font-family: 'Exo 2', sans-serif; font-size: 0.78rem; padding: 7px 14px; border-radius: 8px; cursor: pointer; transition: all 0.2s; }
+  .stealth-actions button:hover { background: #1e1e1e; border-color: #444; color: #aaa; }
+  .tab-title-row { display: flex; gap: 8px; align-items: center; margin-top: 10px; }
+  .tab-title-row input { flex: 1; background: #14141f; border: 1px solid #222; color: #e0e0f0; font-family: 'Exo 2', sans-serif; padding: 7px 12px; border-radius: 8px; font-size: 0.82rem; outline: none; placeholder-color: #333; }
+  .tab-title-row input::placeholder { color: #333; }
+  .tab-title-row button { background: #1e1e1e; border: 1px solid #333; color: #888; font-family: 'Exo 2', sans-serif; font-size: 0.78rem; padding: 7px 14px; border-radius: 8px; cursor: pointer; }
+  .tab-title-row button:hover { border-color: #555; color: #aaa; }
+
+  footer { text-align: center; padding: 1.2rem; border-top: 1px solid #1a1218; color: #2a2a2a; font-size: 0.68rem; letter-spacing: 1px; font-family: 'Orbitron', monospace; }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="logo"><span class="vex">VEX</span><span class="games">GAMES</span></div>
+    <div class="tagline">Unblocked · Private · Free</div>
+  </div>
+  <nav>
+    <button class="active" onclick="showTab('games')">Games</button>
+    <button onclick="showTab('proxy')">Proxy</button>
+    <button onclick="showTab('stealth')">Stealth</button>
+    <button onclick="showTab('favorites')">Saved</button>
+    <button class="panic-btn" onclick="panicBlank()" title="Open about:blank tab">⬛ Blank Tab</button>
+  </nav>
+</header>
+
+<div class="hero">
+  <h1>VEXGAMES</h1>
+  <p>72+ Unblocked Games · Private Browsing · No Login</p>
+  <div class="search-bar">
+    <input type="text" id="searchInput" placeholder="Search games..." oninput="filterGames()">
+  </div>
+</div>
+
+<div class="categories">
+  <button class="cat-btn active" onclick="filterCat('all',this)">All</button>
+  <button class="cat-btn" onclick="filterCat('action',this)">Action</button>
+  <button class="cat-btn" onclick="filterCat('puzzle',this)">Puzzle</button>
+  <button class="cat-btn" onclick="filterCat('io',this)">.io</button>
+  <button class="cat-btn" onclick="filterCat('racing',this)">Racing</button>
+  <button class="cat-btn" onclick="filterCat('shooter',this)">Shooter</button>
+  <button class="cat-btn" onclick="filterCat('strategy',this)">Strategy</button>
+  <button class="cat-btn" onclick="filterCat('adventure',this)">Adventure</button>
+  <button class="cat-btn" onclick="filterCat('sports',this)">Sports</button>
+  <button class="cat-btn" onclick="filterCat('casual',this)">Casual</button>
+  <button class="cat-btn" onclick="filterCat('clicker',this)">Clicker</button>
+  <button class="cat-btn" onclick="filterCat('horror',this)">Horror</button>
+</div>
+
+<div class="main">
+  <div id="gamesTab">
+    <div class="section-title">Featured</div>
+    <div class="games-grid" id="featuredGrid"></div>
+    <div class="section-title">All Games</div>
+    <div class="games-grid" id="allGrid"></div>
+  </div>
+
+  <div id="proxyTab" style="display:none;">
+    <div class="section-title">Private Browser</div>
+    <div class="proxy-section">
+      <div style="margin-bottom:1rem;">
+        <div style="font-family:'Orbitron',monospace;font-size:0.82rem;color:#d85a30;margin-bottom:4px;">DuckDuckGo Stealth Search</div>
+        <div style="font-size:0.78rem;color:#666;">Search privately using DuckDuckGo — no tracking, no history.</div>
+        <div class="ddg-badge"><div class="ddg-dot"></div> Powered by DuckDuckGo · duckduckgo.com</div>
+      </div>
+      <div class="proxy-bar">
+        <input type="text" id="proxyUrl" placeholder="Type a search term or paste a URL..." onkeydown="if(event.key==='Enter')openProxy()" />
+        <button onclick="openProxy()">Search</button>
+      </div>
+      <div class="proxy-note">Searches open via DuckDuckGo. For full site unblocking, host VexGames with Ultraviolet proxy backend.</div>
+    </div>
+    <div id="proxyFrame" style="display:none;height:580px;border:1px solid #2a1a0a;border-radius:10px;overflow:hidden;">
+      <iframe id="proxyIframe" style="width:100%;height:100%;border:none;" sandbox="allow-scripts allow-forms allow-same-origin allow-popups"></iframe>
+    </div>
+  </div>
+
+  <div id="stealthTab" style="display:none;">
+    <div class="section-title">Stealth Tools</div>
+    <div class="stealth-box">
+      <h3>About:Blank Tab</h3>
+      <div style="font-size:0.8rem;color:#666;margin-bottom:10px;">Open a clean blank tab — looks empty in your browser history and to anyone glancing at your screen.</div>
+      <div class="stealth-actions">
+        <button onclick="panicBlank()">Open Blank Tab Now</button>
+        <button onclick="openBlankWithGame()">Open Game in Blank Tab</button>
+      </div>
+    </div>
+
+    <div class="stealth-box">
+      <h3>Custom Tab Title & Icon</h3>
+      <div style="font-size:0.8rem;color:#666;margin-bottom:10px;">Change what this tab shows in your browser bar — disguise it as something boring.</div>
+      <div class="tab-title-row">
+        <input type="text" id="fakeTitle" placeholder="e.g. Google Classroom, Math Homework..." />
+        <button onclick="applyFakeTitle()">Apply</button>
+        <button onclick="resetTitle()">Reset</button>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
+        <button style="background:#14141f;border:1px solid #222;color:#666;font-size:0.72rem;padding:5px 10px;border-radius:6px;cursor:pointer;" onclick="setPreset('Google Classroom')">Google Classroom</button>
+        <button style="background:#14141f;border:1px solid #222;color:#666;font-size:0.72rem;padding:5px 10px;border-radius:6px;cursor:pointer;" onclick="setPreset('Khan Academy')">Khan Academy</button>
+        <button style="background:#14141f;border:1px solid #222;color:#666;font-size:0.72rem;padding:5px 10px;border-radius:6px;cursor:pointer;" onclick="setPreset('Desmos Calculator')">Desmos Calculator</button>
+        <button style="background:#14141f;border:1px solid #222;color:#666;font-size:0.72rem;padding:5px 10px;border-radius:6px;cursor:pointer;" onclick="setPreset('Quizlet')">Quizlet</button>
+      </div>
+    </div>
+
+    <div class="stealth-box">
+      <h3>Panic Key</h3>
+      <div style="font-size:0.8rem;color:#666;margin-bottom:10px;">Press a key combo to instantly open a blank tab. Set your panic key below.</div>
+      <div class="stealth-actions">
+        <button onclick="setPanicKey('Escape')">Escape Key</button>
+        <button onclick="setPanicKey('F1')">F1 Key</button>
+        <button onclick="setPanicKey('F2')">F2 Key</button>
+        <button onclick="setPanicKey('`')">Backtick (`)</button>
+      </div>
+      <div id="panicKeyStatus" style="font-size:0.72rem;color:#555;margin-top:8px;">Current panic key: <span style="color:#d85a30;" id="panicKeyLabel">none</span></div>
+    </div>
+  </div>
+
+  <div id="favoritesTab" style="display:none;">
+    <div class="section-title">Saved Games</div>
+    <div class="games-grid" id="favGrid"></div>
+    <div id="noFavs" style="text-align:center;color:#333;font-family:'Orbitron',monospace;letter-spacing:2px;padding:3rem;font-size:0.78rem;">No saved games yet.<br><span style="font-size:0.65rem;color:#222;margin-top:8px;display:block;">Tap ♡ on any game card to save it here.</span></div>
+  </div>
+</div>
+
+<div class="game-frame-overlay" id="gameOverlay">
+  <div class="frame-header">
+    <div class="frame-title" id="overlayTitle">Loading...</div>
+    <button class="frame-close" onclick="closeGame()">✕</button>
+  </div>
+  <div class="frame-body">
+    <div class="frame-loading" id="frameLoading">
+      <div class="spinner"></div>
+      <p>Launching...</p>
+    </div>
+    <iframe id="gameFrame" onload="document.getElementById('frameLoading').style.display='none'"></iframe>
+  </div>
+</div>
+
+<footer>VEXGAMES · All games hosted by third parties · Play responsibly</footer>
+
+<script>
+const GAMES = [
+  {id:1,  name:"Slope",            cat:"action",   emoji:"🎿", color:"#1D9E75", url:"https://slope-game.github.io/",                                           badge:"hot",  featured:true},
+  {id:2,  name:"Retro Bowl",       cat:"sports",   emoji:"🏈", color:"#BA7517", url:"https://retrobowl.me/",                                                    badge:"",     featured:true},
+  {id:3,  name:"1v1.lol",          cat:"shooter",  emoji:"🎯", color:"#534AB7", url:"https://1v1.lol/",                                                         badge:"hot",  featured:true},
+  {id:4,  name:"Wordle",           cat:"puzzle",   emoji:"🔤", color:"#3B6D11", url:"https://wordleunlimited.org/",                                              badge:"",     featured:true},
+  {id:5,  name:"Agar.io",          cat:"io",       emoji:"🔵", color:"#185FA5", url:"https://agar.io/",                                                         badge:"",     featured:true},
+  {id:6,  name:"Shell Shockers",   cat:"shooter",  emoji:"🥚", color:"#3B6D11", url:"https://shellshock.io/",                                                   badge:"hot",  featured:true},
+  {id:7,  name:"Krunker.io",       cat:"shooter",  emoji:"🔫", color:"#3C3489", url:"https://krunker.io/",                                                      badge:"hot",  featured:true},
+  {id:8,  name:"Slither.io",       cat:"io",       emoji:"🐍", color:"#3C3489", url:"https://slither.io/",                                                      badge:"",     featured:false},
+  {id:9,  name:"2048",             cat:"puzzle",   emoji:"🔢", color:"#BA7517", url:"https://play2048.co/",                                                     badge:"",     featured:false},
+  {id:10, name:"Minesweeper",      cat:"puzzle",   emoji:"💣", color:"#5F5E5A", url:"https://minesweeper.online/",                                              badge:"",     featured:false},
+  {id:11, name:"Chess",            cat:"strategy", emoji:"♟️", color:"#3C3489", url:"https://www.chess.com/play/computer",                                      badge:"",     featured:false},
+  {id:12, name:"Subway Surfers",   cat:"action",   emoji:"🛹", color:"#993C1D", url:"https://poki.com/en/g/subway-surfers",                                     badge:"hot",  featured:false},
+  {id:13, name:"Drift Boss",       cat:"racing",   emoji:"🚗", color:"#993C1D", url:"https://poki.com/en/g/drift-boss",                                         badge:"",     featured:false},
+  {id:14, name:"Stickman Hook",    cat:"action",   emoji:"🕹️", color:"#0F6E56", url:"https://poki.com/en/g/stickman-hook",                                     badge:"",     featured:false},
+  {id:15, name:"Sudoku",           cat:"puzzle",   emoji:"🔢", color:"#185FA5", url:"https://sudoku.com/",                                                      badge:"",     featured:false},
+  {id:16, name:"Dino Game",        cat:"action",   emoji:"🦕", color:"#5F5E5A", url:"https://chromedino.com/",                                                  badge:"",     featured:false},
+  {id:17, name:"GeoGuessr",        cat:"adventure",emoji:"🌍", color:"#0F6E56", url:"https://www.geoguessr.com/",                                               badge:"new",  featured:false},
+  {id:18, name:"Flappy Bird",      cat:"casual",   emoji:"🐦", color:"#3B6D11", url:"https://flappybird.io/",                                                   badge:"",     featured:false},
+  {id:19, name:"Tetris",           cat:"puzzle",   emoji:"🟦", color:"#185FA5", url:"https://tetr.io/",                                                         badge:"",     featured:false},
+  {id:20, name:"Skribbl.io",       cat:"io",       emoji:"🎨", color:"#534AB7", url:"https://skribbl.io/",                                                      badge:"",     featured:false},
+  {id:21, name:"Paper.io",         cat:"io",       emoji:"📄", color:"#1D9E75", url:"https://paper-io.com/",                                                    badge:"",     featured:false},
+  {id:22, name:"Tank Trouble",     cat:"action",   emoji:"💥", color:"#993C1D", url:"https://tanktrouble.com/",                                                 badge:"",     featured:false},
+  {id:23, name:"Basketball Stars", cat:"sports",   emoji:"🏀", color:"#BA7517", url:"https://poki.com/en/g/basketball-stars",                                   badge:"",     featured:false},
+  {id:24, name:"Helix Jump",       cat:"casual",   emoji:"🌀", color:"#D85A30", url:"https://poki.com/en/g/helix-jump",                                         badge:"",     featured:false},
+  {id:25, name:"Idle Breakout",    cat:"clicker",  emoji:"🧱", color:"#534AB7", url:"https://poki.com/en/g/idle-breakout",                                      badge:"new",  featured:false},
+  {id:26, name:"Duck Life",        cat:"adventure",emoji:"🦆", color:"#3B6D11", url:"https://poki.com/en/g/duck-life",                                          badge:"",     featured:false},
+  {id:27, name:"Happy Wheels",     cat:"action",   emoji:"🤸", color:"#993C1D", url:"https://www.totaljerkface.com/happy_wheels.tjf",                           badge:"hot",  featured:false},
+  {id:28, name:"Bloons TD 5",      cat:"strategy", emoji:"🎈", color:"#D85A30", url:"https://www.ninjakiwi.com/Games/Tower-Defense/Bloons-Tower-Defense-5.html",badge:"",     featured:false},
+  {id:29, name:"Funny Shooter 2",  cat:"shooter",  emoji:"👾", color:"#534AB7", url:"https://poki.com/en/g/funny-shooter-2",                                    badge:"new",  featured:false},
+  {id:30, name:"Mini Golf Club",   cat:"sports",   emoji:"⛳", color:"#0F6E56", url:"https://poki.com/en/g/mini-golf-club",                                     badge:"",     featured:false},
+  {id:31, name:"Cut the Rope",     cat:"puzzle",   emoji:"🍬", color:"#BA7517", url:"https://www.cuttherope.net/",                                              badge:"",     featured:false},
+  {id:32, name:"Run 3",            cat:"action",   emoji:"🏃", color:"#1D9E75", url:"https://www.coolmathgames.com/0-run-3",                                    badge:"",     featured:false},
+  {id:33, name:"Cookie Clicker",   cat:"clicker",  emoji:"🍪", color:"#BA7517", url:"https://orteil.dashnet.org/cookieclicker/",                                badge:"hot",  featured:false},
+  {id:34, name:"Paperclips",       cat:"clicker",  emoji:"📎", color:"#5F5E5A", url:"https://www.decisionproblem.com/paperclips/",                              badge:"",     featured:false},
+  {id:35, name:"Doodle Jump",      cat:"casual",   emoji:"🎪", color:"#1D9E75", url:"https://poki.com/en/g/doodle-jump",                                        badge:"",     featured:false},
+  {id:36, name:"Crossy Road",      cat:"casual",   emoji:"🐔", color:"#BA7517", url:"https://poki.com/en/g/crossy-road",                                        badge:"",     featured:false},
+  {id:37, name:"Fireboy Watergirl",cat:"adventure",emoji:"🔥", color:"#D85A30", url:"https://poki.com/en/g/fireboy-and-watergirl-in-the-forest-temple",         badge:"",     featured:false},
+  {id:38, name:"Bob the Robber",   cat:"adventure",emoji:"🕵️", color:"#3C3489", url:"https://poki.com/en/g/bob-the-robber",                                    badge:"",     featured:false},
+  {id:39, name:"Vex 4",            cat:"action",   emoji:"🧗", color:"#D85A30", url:"https://poki.com/en/g/vex-4",                                              badge:"new",  featured:false},
+  {id:40, name:"Vex 5",            cat:"action",   emoji:"🧗", color:"#993C1D", url:"https://poki.com/en/g/vex-5",                                              badge:"new",  featured:false},
+  {id:41, name:"Moto X3M",         cat:"racing",   emoji:"🏍️", color:"#D85A30", url:"https://poki.com/en/g/moto-x3m",                                          badge:"hot",  featured:false},
+  {id:42, name:"Moto X3M Winter",  cat:"racing",   emoji:"❄️", color:"#185FA5", url:"https://poki.com/en/g/moto-x3m-winter",                                   badge:"",     featured:false},
+  {id:43, name:"Hill Climb Racing",cat:"racing",   emoji:"🚙", color:"#3B6D11", url:"https://poki.com/en/g/hill-climb-racing",                                  badge:"",     featured:false},
+  {id:44, name:"Snow Rider 3D",    cat:"racing",   emoji:"🛷", color:"#185FA5", url:"https://poki.com/en/g/snow-rider-3d",                                      badge:"new",  featured:false},
+  {id:45, name:"Getaway Shootout", cat:"shooter",  emoji:"🚁", color:"#3B6D11", url:"https://poki.com/en/g/getaway-shootout",                                   badge:"",     featured:false},
+  {id:46, name:"Combat Reloaded",  cat:"shooter",  emoji:"💢", color:"#993C1D", url:"https://poki.com/en/g/combat-reloaded",                                    badge:"",     featured:false},
+  {id:47, name:"Ludo King",        cat:"strategy", emoji:"🎲", color:"#BA7517", url:"https://poki.com/en/g/ludo-king",                                          badge:"",     featured:false},
+  {id:48, name:"Checkers",         cat:"strategy", emoji:"🔴", color:"#D85A30", url:"https://poki.com/en/g/checkers",                                           badge:"",     featured:false},
+  {id:49, name:"Mahjong",          cat:"puzzle",   emoji:"🀄", color:"#993C1D", url:"https://poki.com/en/g/mahjong-classic",                                    badge:"",     featured:false},
+  {id:50, name:"Bubble Shooter",   cat:"casual",   emoji:"🫧", color:"#185FA5", url:"https://poki.com/en/g/bubble-shooter",                                     badge:"",     featured:false},
+  {id:51, name:"Solitaire",        cat:"casual",   emoji:"🃏", color:"#3B6D11", url:"https://www.solitaire.org/",                                               badge:"",     featured:false},
+  {id:52, name:"Uno Online",       cat:"casual",   emoji:"🟥", color:"#D85A30", url:"https://poki.com/en/g/uno-online",                                         badge:"",     featured:false},
+  {id:53, name:"Friday Night Funkin",cat:"casual", emoji:"🎵", color:"#534AB7", url:"https://friday-night-funkin.io/",                                          badge:"hot",  featured:false},
+  {id:54, name:"Geometry Dash",    cat:"action",   emoji:"🔷", color:"#185FA5", url:"https://geometrydash.io/",                                                 badge:"hot",  featured:false},
+  {id:55, name:"Minecraft Classic",cat:"adventure",emoji:"⛏️", color:"#3B6D11", url:"https://classic.minecraft.net/",                                          badge:"",     featured:false},
+  {id:56, name:"Zombs Royale",     cat:"io",       emoji:"🧟", color:"#3B6D11", url:"https://zombsroyale.io/",                                                  badge:"",     featured:false},
+  {id:57, name:"Diep.io",          cat:"io",       emoji:"🔵", color:"#185FA5", url:"https://diep.io/",                                                         badge:"",     featured:false},
+  {id:58, name:"Surviv.io",        cat:"io",       emoji:"🪖", color:"#3B6D11", url:"https://surviv.io/",                                                       badge:"",     featured:false},
+  {id:59, name:"Bonk.io",          cat:"io",       emoji:"💥", color:"#D85A30", url:"https://bonk.io/",                                                         badge:"",     featured:false},
+  {id:60, name:"Wormate.io",       cat:"io",       emoji:"🐛", color:"#3B6D11", url:"https://wormate.io/",                                                      badge:"",     featured:false},
+  {id:61, name:"Curvefever.io",    cat:"io",       emoji:"〰️", color:"#534AB7", url:"https://curvefever.io/",                                                   badge:"new",  featured:false},
+  {id:62, name:"Battleship",       cat:"strategy", emoji:"🚢", color:"#185FA5", url:"https://poki.com/en/g/battleship",                                         badge:"",     featured:false},
+  {id:63, name:"Age of War",       cat:"strategy", emoji:"⚔️", color:"#993C1D", url:"https://poki.com/en/g/age-of-war",                                         badge:"",     featured:false},
+  {id:64, name:"Learn to Fly 3",   cat:"adventure",emoji:"🐧", color:"#185FA5", url:"https://poki.com/en/g/learn-to-fly-3",                                     badge:"",     featured:false},
+  {id:65, name:"Earn to Die",      cat:"racing",   emoji:"🧟", color:"#5F5E5A", url:"https://poki.com/en/g/earn-to-die",                                        badge:"",     featured:false},
+  {id:66, name:"Five Nights",      cat:"horror",   emoji:"🐻", color:"#1a0a2e", url:"https://poki.com/en/g/five-nights-at-freddys",                             badge:"hot",  featured:false},
+  {id:67, name:"Backrooms",        cat:"horror",   emoji:"🟡", color:"#3a2a00", url:"https://poki.com/en/g/backrooms",                                          badge:"new",  featured:false},
+  {id:68, name:"Retro Ping Pong",  cat:"sports",   emoji:"🏓", color:"#185FA5", url:"https://poki.com/en/g/retro-ping-pong",                                    badge:"",     featured:false},
+  {id:69, name:"Soccer Skills",    cat:"sports",   emoji:"⚽", color:"#3B6D11", url:"https://poki.com/en/g/soccer-skills-world-cup",                            badge:"",     featured:false},
+  {id:70, name:"Tower Defense",    cat:"strategy", emoji:"🗼", color:"#3C3489", url:"https://poki.com/en/g/tower-defense-kingdom",                              badge:"",     featured:false},
+  {id:71, name:"Scary Maze",       cat:"horror",   emoji:"👻", color:"#1a0a2e", url:"https://poki.com/en/g/scary-maze-game",                                    badge:"",     featured:false},
+  {id:72, name:"Smash Karts",      cat:"racing",   emoji:"🏎️", color:"#D85A30", url:"https://smashkarts.io/",                                                   badge:"hot",  featured:false},
+];
+
+let favorites = []; try { favorites = JSON.parse(localStorage.getItem('vexFavs')||'[]'); } catch(e){}
+let currentCat='all', currentSearch='', panicKey=null;
+
+function createCard(game) {
+  const isFav = favorites.includes(game.id);
+  const badgeHtml = game.badge ? `<div class="badge ${game.badge}">${game.badge}</div>` : '';
+  return `<div class="game-card${game.featured?' featured':''}" onclick="openGame(${game.id})">
+    <div class="game-thumb" style="background:${game.color}22;">
+      <span style="font-size:2.4rem;position:relative;z-index:1;">${game.emoji}</span>
+      ${badgeHtml}
+      <button class="fav-btn" onclick="event.stopPropagation();toggleFav(${game.id},this)" style="color:${isFav?'#d85a30':'#444'};">${isFav?'♥':'♡'}</button>
+    </div>
+    <div class="game-info">
+      <div class="game-name">${game.name}</div>
+      <div class="game-genre">${game.cat}</div>
+    </div>
+  </div>`;
+}
+
+function renderGames() {
+  const q = currentSearch.toLowerCase();
+  const filtered = GAMES.filter(g => (currentCat==='all'||g.cat===currentCat) && (!q||g.name.toLowerCase().includes(q)||g.cat.includes(q)));
+  document.getElementById('featuredGrid').innerHTML = filtered.filter(g=>g.featured).map(createCard).join('') || '<p style="color:#333;font-size:0.78rem;grid-column:1/-1;font-family:Orbitron,monospace;letter-spacing:2px;">None here.</p>';
+  document.getElementById('allGrid').innerHTML = filtered.filter(g=>!g.featured).map(createCard).join('') || '<p style="color:#333;font-size:0.78rem;grid-column:1/-1;font-family:Orbitron,monospace;letter-spacing:2px;">No games found.</p>';
+  renderFavs();
+}
+
+function renderFavs() {
+  const favGames = GAMES.filter(g=>favorites.includes(g.id));
+  document.getElementById('favGrid').innerHTML = favGames.map(createCard).join('');
+  document.getElementById('noFavs').style.display = favGames.length?'none':'block';
+}
+
+function toggleFav(id,btn) {
+  const idx=favorites.indexOf(id);
+  if(idx===-1){favorites.push(id);btn.style.color='#d85a30';btn.textContent='♥';}
+  else{favorites.splice(idx,1);btn.style.color='#444';btn.textContent='♡';}
+  try{localStorage.setItem('vexFavs',JSON.stringify(favorites));}catch(e){}
+  renderFavs();
+}
+
+function filterCat(cat,el) {
+  currentCat=cat;
+  document.querySelectorAll('.cat-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  renderGames();
+}
+
+function filterGames() { currentSearch=document.getElementById('searchInput').value; renderGames(); }
+
+function openGame(id) {
+  const g=GAMES.find(x=>x.id===id); if(!g) return;
+  document.getElementById('overlayTitle').textContent=g.name.toUpperCase();
+  document.getElementById('frameLoading').style.display='flex';
+  document.getElementById('gameFrame').src=g.url;
+  document.getElementById('gameOverlay').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+
+function closeGame() {
+  document.getElementById('gameOverlay').classList.remove('open');
+  document.getElementById('gameFrame').src='';
+  document.body.style.overflow='';
+}
+
+function showTab(tab) {
+  ['games','proxy','stealth','favorites'].forEach(t=>{
+    document.getElementById(t+'Tab').style.display=t===tab?'block':'none';
+  });
+  document.querySelectorAll('nav button:not(.panic-btn)').forEach((b,i)=>{
+    b.classList.toggle('active',['games','proxy','stealth','favorites'][i]===tab);
+  });
+}
+
+function openProxy() {
+  let val=document.getElementById('proxyUrl').value.trim(); if(!val) return;
+  if(!val.startsWith('http')) val='https://duckduckgo.com/?q='+encodeURIComponent(val);
+  document.getElementById('proxyFrame').style.display='block';
+  document.getElementById('proxyIframe').src=val;
+}
+
+function panicBlank() {
+  const w=window.open('about:blank','_blank');
+  if(w){w.document.write('<html><head><title></title></head><body style="background:#fff;margin:0;"></body></html>');w.document.close();}
+}
+
+function openBlankWithGame() {
+  const g=GAMES[Math.floor(Math.random()*GAMES.length)];
+  const w=window.open('about:blank','_blank');
+  if(w){w.document.write(`<html><head><title> </title></head><body style="margin:0;padding:0;background:#000;"><iframe src="${g.url}" style="width:100vw;height:100vh;border:none;"></iframe></body></html>`);w.document.close();}
+}
+
+function applyFakeTitle() {
+  const t=document.getElementById('fakeTitle').value.trim();
+  if(t) document.title=t;
+}
+function resetTitle() { document.title='VexGames'; document.getElementById('fakeTitle').value=''; }
+function setPreset(name) { document.getElementById('fakeTitle').value=name; applyFakeTitle(); }
+
+function setPanicKey(key) {
+  panicKey=key;
+  document.getElementById('panicKeyLabel').textContent=key;
+}
+
+document.addEventListener('keydown',e=>{
+  if(panicKey && e.key===panicKey) { panicBlank(); return; }
+  if(e.key==='Escape') closeGame();
+});
+
+renderGames();
+</script>
+</body>
+</html>
